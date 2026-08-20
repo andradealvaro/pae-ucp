@@ -10,7 +10,7 @@ export default function Header() {
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="sticky top-0 z-50 border-b border-border-subtle bg-background/80 backdrop-blur-xl"
+      className="relative z-10 border-b border-border-subtle bg-background/60 backdrop-blur-xl"
     >
       <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
