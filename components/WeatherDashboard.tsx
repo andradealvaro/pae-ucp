@@ -1,126 +1,153 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { PrecipitationData, generateWeatherAlert, getRainfallColor } from '@/lib/meteorological';
+import { CloudRain, Droplets, TriangleAlert, Activity } from 'lucide-react';
+import { PrecipitationData, generateWeatherAlert, getRainfallColor, WeatherAlert } from '@/lib/meteorological';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { StaggerGroup, StaggerItem } from '@/components/ui/motion';
 
 interface WeatherDashboardProps {
   data: PrecipitationData[];
 }
 
+const colorTone: Record<string, 'success' | 'warning' | 'danger'> = {
+  green: 'success',
+  yellow: 'warning',
+  orange: 'warning',
+  red: 'danger',
+};
+
+const barColor: Record<string, string> = {
+  green: 'bg-success',
+  yellow: 'bg-warning',
+  orange: 'bg-warning',
+  red: 'bg-danger',
+};
+
 export default function WeatherDashboard({ data }: WeatherDashboardProps) {
-  const [alerts, setAlerts] = useState<Record<string, any>>({});
+  const [alerts, setAlerts] = useState<Record<string, WeatherAlert>>({});
 
   useEffect(() => {
-    const newAlerts: Record<string, any> = {};
+    const newAlerts: Record<string, WeatherAlert> = {};
     data.forEach((station) => {
       const alert = generateWeatherAlert(station.dailyRainfall);
-      if (alert) {
-        newAlerts[station.stationId] = alert;
-      }
+      if (alert) newAlerts[station.stationId] = alert;
     });
     setAlerts(newAlerts);
   }, [data]);
 
-  const maxRainfall = Math.max(...data.map((s) => s.dailyRainfall));
-  const avgRainfall =
-    data.reduce((sum, s) => sum + s.dailyRainfall, 0) / data.length;
+  if (data.length === 0) return null;
 
+  const maxRainfall = Math.max(...data.map((s) => s.dailyRainfall));
+  const avgRainfall = data.reduce((sum, s) => sum + s.dailyRainfall, 0) / data.length;
   const criticalStations = data.filter((s) => s.dailyRainfall >= 20);
+  const maxScale = Math.max(maxRainfall, 20);
+
+  const stats = [
+    {
+      label: 'Precipitação máxima',
+      value: `${maxRainfall.toFixed(1)}mm`,
+      icon: CloudRain,
+      tone: 'text-accent',
+      bg: 'bg-accent/10 border-accent/20',
+    },
+    {
+      label: 'Precipitação média',
+      value: `${avgRainfall.toFixed(1)}mm`,
+      icon: Droplets,
+      tone: 'text-info',
+      bg: 'bg-info/10 border-info/20',
+    },
+    {
+      label: 'Estações críticas',
+      value: String(criticalStations.length),
+      icon: TriangleAlert,
+      tone: criticalStations.length > 0 ? 'text-danger' : 'text-muted',
+      bg: criticalStations.length > 0 ? 'bg-danger/10 border-danger/20' : 'bg-surface-elevated border-border',
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-2xl font-bold mb-4">📊 Dashboard Meteorológico</h2>
-
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          <div className="bg-blue-50 p-4 rounded">
-            <p className="text-sm text-gray-600">Precipitação Máxima</p>
-            <p className="text-3xl font-bold text-blue-600">{maxRainfall.toFixed(1)}mm</p>
-          </div>
-          <div className="bg-blue-50 p-4 rounded">
-            <p className="text-sm text-gray-600">Precipitação Média</p>
-            <p className="text-3xl font-bold text-blue-600">{avgRainfall.toFixed(1)}mm</p>
-          </div>
-          <div className="bg-red-50 p-4 rounded">
-            <p className="text-sm text-gray-600">Estações Críticas</p>
-            <p className="text-3xl font-bold text-red-600">{criticalStations.length}</p>
-          </div>
-        </div>
-
-        {criticalStations.length > 0 && (
-          <div className="bg-red-50 border border-red-200 rounded p-4 mb-6">
-            <h3 className="font-bold text-red-700 mb-2">⚠️ Alertas Críticos</h3>
-            {criticalStations.map((station) => {
-              const alert = alerts[station.stationId];
-              return (
-                <div key={station.stationId} className="text-sm text-red-700 mb-2">
-                  <p className="font-semibold">{station.stationName}</p>
-                  <p>{alert?.message} ({station.dailyRainfall.toFixed(1)}mm)</p>
+    <div className="space-y-4">
+      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {stats.map((stat) => (
+          <StaggerItem key={stat.label}>
+            <Card className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs text-muted font-medium">{stat.label}</span>
+                <div className={`flex h-7 w-7 items-center justify-center rounded-lg border ${stat.bg}`}>
+                  <stat.icon className={`h-3.5 w-3.5 ${stat.tone}`} strokeWidth={2.25} />
                 </div>
-              );
-            })}
-          </div>
-        )}
+              </div>
+              <p className="text-2xl font-semibold tracking-tight tabular-nums">{stat.value}</p>
+            </Card>
+          </StaggerItem>
+        ))}
+      </StaggerGroup>
 
-        <h3 className="font-bold text-lg mb-3">Estações de Monitoramento</h3>
-        <div className="space-y-3">
+      {criticalStations.length > 0 && (
+        <StaggerGroup>
+          <StaggerItem>
+            <Card className="border-danger/20 bg-danger/5">
+              <CardHeader className="border-b-danger/10">
+                <CardTitle className="text-danger">
+                  <TriangleAlert className="h-4 w-4" />
+                  Alertas críticos
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 pt-4">
+                {criticalStations.map((station) => (
+                  <div key={station.stationId} className="flex items-start justify-between">
+                    <div>
+                      <p className="text-sm font-medium">{station.stationName}</p>
+                      <p className="text-xs text-muted mt-0.5">
+                        {alerts[station.stationId]?.message}
+                      </p>
+                    </div>
+                    <Badge tone="danger">{station.dailyRainfall.toFixed(1)}mm</Badge>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </StaggerItem>
+        </StaggerGroup>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <Activity className="h-4 w-4 text-muted" />
+            Estações de monitoramento
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
           {data.map((station) => {
             const color = getRainfallColor(station.dailyRainfall);
-            const colorMap = {
-              green: 'bg-green-100 border-l-4 border-green-500',
-              yellow: 'bg-yellow-100 border-l-4 border-yellow-500',
-              orange: 'bg-orange-100 border-l-4 border-orange-500',
-              red: 'bg-red-100 border-l-4 border-red-500',
-            };
+            const pct = Math.min((station.dailyRainfall / maxScale) * 100, 100);
 
             return (
-              <div key={station.stationId} className={`p-3 rounded ${colorMap[color]}`}>
-                <div className="flex justify-between items-start">
+              <div key={station.stationId}>
+                <div className="flex items-center justify-between mb-1.5">
                   <div>
-                    <p className="font-semibold">{station.stationName}</p>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-sm font-medium">{station.stationName}</p>
+                    <p className="text-xs text-muted-foreground">
                       {station.latitude.toFixed(4)}, {station.longitude.toFixed(4)}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold">
-                      {station.dailyRainfall.toFixed(1)}mm
-                    </p>
-                    <p className="text-xs text-gray-600">24h</p>
-                  </div>
+                  <Badge tone={colorTone[color]}>{station.dailyRainfall.toFixed(1)}mm</Badge>
                 </div>
-                {alerts[station.stationId] && (
-                  <p className="text-xs mt-2 font-semibold">
-                    {alerts[station.stationId].message}
-                  </p>
-                )}
+                <div className="h-1.5 w-full rounded-full bg-surface-elevated overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${barColor[color]} transition-all duration-700 ease-out`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
               </div>
             );
           })}
-        </div>
-      </div>
-
-      <div className="bg-white rounded-lg shadow p-4">
-        <h3 className="font-bold text-sm mb-2">Legenda de Cores</h3>
-        <div className="grid grid-cols-4 gap-2 text-xs">
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-green-500 rounded"></div>
-            <span>&lt;5mm</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-yellow-500 rounded"></div>
-            <span>5-10mm</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-orange-500 rounded"></div>
-            <span>10-20mm</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-red-500 rounded"></div>
-            <span>&gt;20mm</span>
-          </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

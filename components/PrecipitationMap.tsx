@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { PrecipitationData, getRainfallColor } from '@/lib/meteorological';
+import { useTheme } from '@/lib/theme';
 
 interface Report {
   id: string;
@@ -19,26 +20,60 @@ interface PrecipitationMapProps {
   reports: Report[];
 }
 
-const colorToRGB: Record<string, [number, number, number]> = {
-  green: [34, 197, 94],
-  yellow: [202, 138, 4],
-  orange: [245, 127, 23],
-  red: [239, 68, 68],
+const colorToRGB: Record<string, string> = {
+  green: '#22c55e',
+  yellow: '#f59e0b',
+  orange: '#f97316',
+  red: '#ef4444',
+};
+
+const reportColor: Record<string, string> = {
+  flooding: '#3b82f6',
+  landslide: '#f97316',
+  blockage: '#a855f7',
+};
+
+function reportDivIcon(type: string) {
+  const color = reportColor[type] || '#3b82f6';
+  return L.divIcon({
+    className: '',
+    html: `<div style="
+      width: 14px; height: 14px; border-radius: 50%;
+      background: ${color};
+      border: 2px solid rgba(255,255,255,0.9);
+      box-shadow: 0 0 0 4px ${color}33, 0 2px 8px rgba(0,0,0,0.4);
+    "></div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
+  });
+}
+
+const TILE_URLS = {
+  light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
 };
 
 export default function PrecipitationMap({ stations, reports }: PrecipitationMapProps) {
+  const { theme } = useTheme();
   const mapRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
 
     if (!mapRef.current) {
-      mapRef.current = L.map(containerRef.current).setView([-22.5054, -43.1919], 13);
+      mapRef.current = L.map(containerRef.current, {
+        zoomControl: true,
+        attributionControl: true,
+      }).setView([-22.5054, -43.1919], 13);
+    }
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors',
-        maxZoom: 19,
+    if (!tileLayerRef.current) {
+      tileLayerRef.current = L.tileLayer(TILE_URLS[theme], {
+        attribution: '© OpenStreetMap, © CARTO',
+        maxZoom: 20,
+        subdomains: 'abcd',
       }).addTo(mapRef.current);
     }
 
@@ -50,36 +85,37 @@ export default function PrecipitationMap({ stations, reports }: PrecipitationMap
 
     stations.forEach((station) => {
       const color = getRainfallColor(station.dailyRainfall);
-      const [r, g, b] = colorToRGB[color];
+      const hex = colorToRGB[color];
 
-      const circle = L.circle([station.latitude, station.longitude], {
-        color: `rgb(${r}, ${g}, ${b})`,
+      L.circle([station.latitude, station.longitude], {
+        color: hex,
         fill: true,
-        fillColor: `rgb(${r}, ${g}, ${b})`,
-        fillOpacity: 0.6,
-        radius: 500,
-        weight: 2,
-      });
-
-      circle.bindPopup(`
-        <div class="p-2">
-          <h3 class="font-bold">${station.stationName}</h3>
-          <p class="text-sm">Precipitação 24h: <strong>${station.dailyRainfall.toFixed(1)}mm</strong></p>
-          <p class="text-xs text-gray-600">Atualizado: ${new Date(station.timestamp).toLocaleTimeString('pt-BR')}</p>
-        </div>
-      `);
-
-      circle.addTo(mapRef.current!);
+        fillColor: hex,
+        fillOpacity: 0.12,
+        radius: 600,
+        weight: 1.5,
+        opacity: 0.5,
+      }).addTo(mapRef.current!);
 
       const marker = L.marker([station.latitude, station.longitude], {
-        title: station.stationName,
+        icon: L.divIcon({
+          className: '',
+          html: `<div style="
+            width: 12px; height: 12px; border-radius: 50%;
+            background: ${hex};
+            border: 2px solid rgba(255,255,255,0.9);
+            box-shadow: 0 0 0 3px ${hex}40, 0 2px 6px rgba(0,0,0,0.5);
+          "></div>`,
+          iconSize: [12, 12],
+          iconAnchor: [6, 6],
+        }),
       });
 
       marker.bindPopup(`
-        <div class="p-2">
-          <h3 class="font-bold">${station.stationName}</h3>
-          <p class="text-sm">Precipitação 24h: <strong>${station.dailyRainfall.toFixed(1)}mm</strong></p>
-          <p class="text-xs text-gray-600">Estação INMET</p>
+        <div style="font-family: inherit; min-width: 160px;">
+          <p style="font-weight: 600; font-size: 13px; margin: 0 0 4px;">${station.stationName}</p>
+          <p style="font-size: 12px; margin: 0; opacity: 0.8;">Precipitação 24h: <strong>${station.dailyRainfall.toFixed(1)}mm</strong></p>
+          <p style="font-size: 11px; margin: 4px 0 0; opacity: 0.5;">Estação INMET</p>
         </div>
       `);
 
@@ -88,31 +124,41 @@ export default function PrecipitationMap({ stations, reports }: PrecipitationMap
 
     reports.forEach((report) => {
       const marker = L.marker([report.latitude, report.longitude], {
-        title: report.title,
-        icon: L.icon({
-          iconUrl: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"%3E%3Ccircle cx="12" cy="12" r="10" stroke="orange" stroke-width="2"/%3E%3C/svg%3E',
-          iconSize: [25, 25],
-        }),
+        icon: reportDivIcon(report.type),
       });
 
       marker.bindPopup(`
-        <div class="p-2">
-          <h3 class="font-bold">${report.title}</h3>
-          <p class="text-sm">${report.type} - ${report.severity}</p>
+        <div style="font-family: inherit; min-width: 160px;">
+          <p style="font-weight: 600; font-size: 13px; margin: 0 0 4px;">${report.title}</p>
+          <p style="font-size: 12px; margin: 0; opacity: 0.8; text-transform: capitalize;">${report.type} · ${report.severity}</p>
         </div>
       `);
 
       marker.addTo(mapRef.current!);
     });
-  }, [stations, reports]);
+  }, [stations, reports, theme]);
+
+  useEffect(() => {
+    if (!tileLayerRef.current) return;
+    tileLayerRef.current.setUrl(TILE_URLS[theme]);
+  }, [theme]);
 
   return (
-    <div className="space-y-4">
-      <div ref={containerRef} className="w-full h-96 rounded-lg overflow-hidden border border-gray-300" />
-      <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
-        <p className="font-semibold mb-2">Legenda:</p>
-        <p>🟢 Círculos coloridos = Estações INMET (precipitação 24h)</p>
-        <p>📍 Marcadores laranja = Eventos reportados</p>
+    <div className="relative">
+      <div
+        ref={containerRef}
+        className="w-full h-[420px] rounded-xl overflow-hidden border border-border-subtle"
+      />
+      <div className="absolute bottom-3 left-3 z-[400] flex flex-wrap gap-2 rounded-lg border border-border bg-surface/90 backdrop-blur-md px-3 py-2 text-xs">
+        <span className="flex items-center gap-1.5 text-muted">
+          <span className="h-2 w-2 rounded-full bg-blue-500" /> Alagamento
+        </span>
+        <span className="flex items-center gap-1.5 text-muted">
+          <span className="h-2 w-2 rounded-full bg-orange-500" /> Deslizamento
+        </span>
+        <span className="flex items-center gap-1.5 text-muted">
+          <span className="h-2 w-2 rounded-full bg-purple-500" /> Obstrução
+        </span>
       </div>
     </div>
   );

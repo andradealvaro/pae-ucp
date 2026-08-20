@@ -2,14 +2,18 @@
 
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { Map as MapIcon, ListFilter, Waves, Mountain, Construction, Loader2 } from 'lucide-react';
 import Header from '@/components/Header';
 import WeatherDashboard from '@/components/WeatherDashboard';
 import ReportForm from '@/components/ReportForm';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { FadeIn, StaggerGroup, StaggerItem } from '@/components/ui/motion';
 import { PrecipitationData } from '@/lib/meteorological';
 
 const PrecipitationMap = dynamic(() => import('@/components/PrecipitationMap'), {
   ssr: false,
-  loading: () => <div className="h-96 bg-gray-100 rounded-lg animate-pulse" />,
+  loading: () => <div className="h-[420px] bg-surface-elevated rounded-xl animate-pulse" />,
 });
 
 interface Report {
@@ -20,6 +24,14 @@ interface Report {
   title: string;
   severity: string;
 }
+
+const typeIcon = { flooding: Waves, landslide: Mountain, blockage: Construction };
+const severityTone: Record<string, 'success' | 'warning' | 'danger'> = {
+  low: 'success',
+  medium: 'warning',
+  high: 'warning',
+  critical: 'danger',
+};
 
 export default function Home() {
   const [reports, setReports] = useState<Report[]>([]);
@@ -34,11 +46,7 @@ export default function Home() {
           fetch('/api/weather'),
         ]);
 
-        if (reportsRes.ok) {
-          const data = await reportsRes.json();
-          setReports(data);
-        }
-
+        if (reportsRes.ok) setReports(await reportsRes.json());
         if (weatherRes.ok) {
           const data = await weatherRes.json();
           setWeatherData(data.data || []);
@@ -58,69 +66,94 @@ export default function Home() {
   const handleReportSubmit = async () => {
     try {
       const response = await fetch('/api/reports');
-      if (response.ok) {
-        const data = await response.json();
-        setReports(data);
-      }
+      if (response.ok) setReports(await response.json());
     } catch (error) {
       console.error('Erro ao atualizar relatórios:', error);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Header />
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="mx-auto max-w-7xl px-6 py-8">
         {loading ? (
-          <div className="text-center py-12">
-            <p className="text-gray-600">Carregando dados meteorológicos...</p>
+          <div className="flex items-center justify-center gap-2 py-24 text-muted text-sm">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Carregando dados em tempo real...
           </div>
         ) : (
-          <>
-            <div className="mb-8">
-              <WeatherDashboard data={weatherData} />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <FadeIn>
+                <WeatherDashboard data={weatherData} />
+              </FadeIn>
+
+              <FadeIn delay={0.1}>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>
+                      <MapIcon className="h-4 w-4 text-muted" />
+                      Mapa integrado
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <PrecipitationMap stations={weatherData} reports={reports} />
+                  </CardContent>
+                </Card>
+              </FadeIn>
+
+              <FadeIn delay={0.15}>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>
+                      <ListFilter className="h-4 w-4 text-muted" />
+                      Últimos reportes
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {reports.length === 0 ? (
+                      <p className="text-sm text-muted-foreground text-center py-6">
+                        Nenhum reporte ainda
+                      </p>
+                    ) : (
+                      <StaggerGroup className="space-y-3">
+                        {reports.map((report) => {
+                          const Icon = typeIcon[report.type as keyof typeof typeIcon] || Waves;
+                          return (
+                            <StaggerItem key={report.id}>
+                              <div className="flex items-start gap-3 rounded-lg border border-border-subtle bg-surface-elevated p-3.5">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 border border-accent/20">
+                                  <Icon className="h-4 w-4 text-accent" strokeWidth={2.25} />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <p className="text-sm font-medium truncate">{report.title}</p>
+                                    <Badge tone={severityTone[report.severity]}>
+                                      {report.severity}
+                                    </Badge>
+                                  </div>
+                                  <p className="text-xs text-muted-foreground mt-1">
+                                    {report.latitude.toFixed(4)}, {report.longitude.toFixed(4)}
+                                  </p>
+                                </div>
+                              </div>
+                            </StaggerItem>
+                          );
+                        })}
+                      </StaggerGroup>
+                    )}
+                  </CardContent>
+                </Card>
+              </FadeIn>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2">
-                <div className="bg-white rounded-lg shadow p-6">
-                  <h2 className="text-2xl font-bold mb-4">
-                    🗺️ Mapa Integrado: Precipitação + Eventos
-                  </h2>
-                  <PrecipitationMap stations={weatherData} reports={reports} />
-                </div>
-
-                <div className="mt-8 bg-white rounded-lg shadow p-6">
-                  <h2 className="text-2xl font-bold mb-4">📋 Últimos Reportes</h2>
-                  <div className="space-y-4">
-                    {reports.length === 0 ? (
-                      <p className="text-gray-500">Nenhum reporte ainda</p>
-                    ) : (
-                      reports.map((report) => (
-                        <div
-                          key={report.id}
-                          className="border-l-4 border-blue-500 bg-gray-50 p-4 rounded"
-                        >
-                          <h3 className="font-bold">{report.title}</h3>
-                          <p className="text-sm text-gray-600">
-                            {report.type} - Severidade: {report.severity}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            Coordenadas: {report.latitude.toFixed(4)}, {report.longitude.toFixed(4)}
-                          </p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div>
+            <FadeIn delay={0.2}>
+              <div className="lg:sticky lg:top-24">
                 <ReportForm onSubmit={handleReportSubmit} />
               </div>
-            </div>
-          </>
+            </FadeIn>
+          </div>
         )}
       </main>
     </div>
