@@ -117,7 +117,9 @@ export default function WeatherDashboard({ data }: WeatherDashboardProps) {
       <Card>
         <CardHeader>
           <CardTitle>
-            <Activity className="h-4 w-4 text-muted" />
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-success/10 text-success">
+              <Activity className="h-3.5 w-3.5" strokeWidth={2.25} />
+            </span>
             Estações de monitoramento
           </CardTitle>
         </CardHeader>

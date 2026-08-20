@@ -83,7 +83,9 @@ export default function ReportForm({ onSubmit }: ReportFormProps) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <MapPin className="h-4 w-4 text-muted" />
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-warning/10 text-warning">
+            <MapPin className="h-3.5 w-3.5" strokeWidth={2.25} />
+          </span>
           Reportar evento
         </CardTitle>
       </CardHeader>

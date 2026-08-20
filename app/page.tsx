@@ -93,7 +93,9 @@ export default function Home() {
                 <Card>
                   <CardHeader>
                     <CardTitle>
-                      <MapIcon className="h-4 w-4 text-muted" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent/10 text-accent">
+                        <MapIcon className="h-3.5 w-3.5" strokeWidth={2.25} />
+                      </span>
                       Mapa integrado
                     </CardTitle>
                   </CardHeader>
@@ -107,7 +109,9 @@ export default function Home() {
                 <Card>
                   <CardHeader>
                     <CardTitle>
-                      <ListFilter className="h-4 w-4 text-muted" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-info/10 text-info">
+                        <ListFilter className="h-3.5 w-3.5" strokeWidth={2.25} />
+                      </span>
                       Últimos reportes
                     </CardTitle>
                   </CardHeader>
