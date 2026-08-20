@@ -8,12 +8,23 @@ Petrópolis Resiliente é uma plataforma web colaborativa projetada para fortale
 
 ### Funcionalidades Principais
 
+**Fase 1 (MVP):**
 - **Mapeamento Colaborativo**: Usuários marcam alagamentos, deslizamentos e obstruções em tempo real
-- **Dados Pluviométricos**: Integração com fontes de dados meteorológicos públicos
+- **Dados Pluviométricos em Tempo Real**: Integração com API pública INMET para precipitação de Petrópolis
+- **Dashboard Meteorológico**: Visualização de precipitação por estação com código de cores
+- **Mapa Integrado**: Sobreposição de dados meteorológicos + eventos reportados
+- **Sistema de Alertas Automáticos**: Geração de alertas baseada em índices de chuva
+
+**Fase 2 (Próximas):**
 - **Alertas Preventivos**: Notificações automáticas via SMS e Telegram
 - **Resiliência de Conectividade**: Funcionalidade offline com sincronização automática
+- **Moderação de Dados**: Validação e auditoria de reportes
+- **Dashboard Administrativo**: Painel para defesa civil e gestores
+
+**Fase 3 (Futuro):**
 - **Rotas de Fuga**: Mapa com rotas seguras atualizadas em tempo real
 - **Locais de Abrigo**: Informações sobre centros de acomodação e pontos de ajuda
+- **Histórico de Eventos**: Analytics de desastres e previsão de risco
 
 ## Stack Tecnológico
 
@@ -28,10 +39,12 @@ Petrópolis Resiliente é uma plataforma web colaborativa projetada para fortale
 
 ### Fase 1 (Atual) - MVP de Apresentação
 - [x] Setup do projeto Next.js
-- [ ] Componente de mapa interativo
-- [ ] Formulário de reporte de eventos
-- [ ] Exibição em tempo real dos pontos no mapa
-- [ ] Autenticação básica
+- [x] Componente de mapa interativo
+- [x] Formulário de reporte de eventos
+- [x] Exibição em tempo real dos pontos no mapa
+- [x] Integração com dados pluviométricos INMET
+- [x] Dashboard meteorológico com alertas
+- [ ] Autenticação básica (próximo)
 - [ ] Deploy inicial
 
 ### Fase 2 - Dados e Alertas
