@@ -34,9 +34,24 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
+    const latitude = Number(body.latitude);
+    const longitude = Number(body.longitude);
+
+    if (!body.title || Number.isNaN(latitude) || Number.isNaN(longitude)) {
+      return NextResponse.json(
+        { error: 'Dados inválidos' },
+        { status: 400 }
+      );
+    }
+
     const newReport = {
       id: String(Date.now()),
-      ...body,
+      title: body.title,
+      description: body.description || '',
+      type: body.type,
+      severity: body.severity,
+      latitude,
+      longitude,
     };
 
     mockReports.push(newReport);
