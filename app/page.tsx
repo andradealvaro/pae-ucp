@@ -1,11 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Header from '@/components/Header';
-import PrecipitationMap from '@/components/PrecipitationMap';
 import WeatherDashboard from '@/components/WeatherDashboard';
 import ReportForm from '@/components/ReportForm';
 import { PrecipitationData } from '@/lib/meteorological';
+
+const PrecipitationMap = dynamic(() => import('@/components/PrecipitationMap'), {
+  ssr: false,
+  loading: () => <div className="h-96 bg-gray-100 rounded-lg animate-pulse" />,
+});
 
 interface Report {
   id: string;
