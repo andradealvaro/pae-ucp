@@ -1,4 +1,4 @@
-# Petrópolis Resiliente
+# SOS Petrópolis
 
 Sistema Comunitário de Mapeamento de Risco e Alertas de Emergência
 
