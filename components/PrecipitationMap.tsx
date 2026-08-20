@@ -144,7 +144,7 @@ export default function PrecipitationMap({ stations, reports }: PrecipitationMap
   }, [theme]);
 
   return (
-    <div className="relative">
+    <div className="relative isolate z-0">
       <div
         ref={containerRef}
         className="w-full h-[420px] rounded-xl overflow-hidden border border-border-subtle"

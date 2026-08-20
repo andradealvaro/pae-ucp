@@ -6,7 +6,8 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
     <div
       className={cn(
         'rounded-2xl border border-border bg-surface',
-        'shadow-[0_1px_0_0_rgba(255,255,255,0.02)_inset]',
+        'shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]',
+        'dark:shadow-[0_1px_0_0_rgba(255,255,255,0.02)_inset]',
         className
       )}
       {...props}

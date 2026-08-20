@@ -73,7 +73,13 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative min-h-screen bg-background overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-40 -left-32 h-[480px] w-[480px] rounded-full bg-accent/25 blur-[120px] dark:bg-accent/10" />
+        <div className="absolute -top-20 right-0 h-[420px] w-[420px] rounded-full bg-info/20 blur-[120px] dark:bg-info/10" />
+        <div className="absolute top-[40%] left-1/3 h-[360px] w-[360px] rounded-full bg-warning/10 blur-[130px] dark:bg-warning/5" />
+      </div>
+
       <Header />
 
       <main className="mx-auto max-w-7xl px-6 py-8">
