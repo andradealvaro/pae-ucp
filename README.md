@@ -4,7 +4,7 @@ Sistema Comunitário de Mapeamento de Risco e Alertas de Emergência
 
 ## Visão Geral
 
-Petrópolis Resiliente é uma plataforma web colaborativa projetada para fortalecer a resposta de Petrópolis a eventos climáticos extremos. O sistema une dados pluviométricos automatizados ao mapeamento em tempo real feito pela população, criando uma rede de informação que melhora significativamente a capacidade de prevenção e resposta a desastres naturais.
+É uma plataforma web colaborativa projetada para fortalecer a resposta de Petrópolis a eventos climáticos extremos. O sistema une dados pluviométricos automatizados ao mapeamento em tempo real feito pela população, criando uma rede de informação que melhora significativamente a capacidade de prevenção e resposta a desastres naturais.
 
 ### Funcionalidades Principais
 
@@ -114,14 +114,9 @@ pae-ucp/
     └── schema.prisma
 ```
 
-## Contribuindo
+## Sobre
 
-Este é um projeto acadêmico para o PAE (Projetos de Atividade e Extensão). Contribuições são bem-vindas!
-
-1. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-2. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-3. Push para a branch (`git push origin feature/AmazingFeature`)
-4. Abra um Pull Request
+Este é um projeto acadêmico para o PAE (Projetos de Atividade e Extensão).
 
 ## Licença
 
